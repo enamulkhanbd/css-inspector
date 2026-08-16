@@ -61,24 +61,38 @@ function init() {
   panel.innerHTML = `
     <div class="css-peeper-header" id="css-peeper-header">
       <h3>Element Info</h3>
-      <button class="css-peeper-close" id="css-peeper-close" title="Close">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
+      <div style="display: flex; align-items: center; gap: 4px; margin: 0 -8px 0 0;">
+        <button class="css-peeper-action-btn" id="css-peeper-copy-all" title="Copy All CSS">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </button>
+        <button class="css-peeper-close" id="css-peeper-close" title="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
     </div>
     <div id="css-peeper-content"></div>
   `;
   document.body.appendChild(panel);
 
-  document.getElementById('css-peeper-close').addEventListener('click', () => {
+  document.getElementById('css-peeper-close').addEventListener('click', (e) => {
+    e.stopPropagation();
     panel.classList.remove('active');
     overlay.classList.remove('active');
     clickedOverlay.classList.remove('active');
     clickedTarget = null;
   });
 
+  const copyBtn = document.getElementById('css-peeper-copy-all');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      copyAllCSS();
+    });
+  }
+
   const header = panel.querySelector('.css-peeper-header');
   header.addEventListener('mousedown', (e) => {
-    if (e.target.closest('.css-peeper-close')) return;
+    if (e.target.closest('.css-peeper-close') || e.target.closest('.css-peeper-action-btn')) return;
     isDraggingPanel = true;
     dragStartX = e.clientX;
     dragStartY = e.clientY;
@@ -286,6 +300,91 @@ function getFontWeightName(weight) {
   if (weight === 'normal') return '400 (Regular)';
   if (weight === 'bold') return '700 (Bold)';
   return map[weight] ? `${weight} (${map[weight]})` : weight;
+}
+
+function generateCSSExport(el) {
+  if (!el) return '';
+  const styles = window.getComputedStyle(el);
+  const rect = el.getBoundingClientRect();
+  const tag = el.tagName.toLowerCase();
+  const id = el.id ? `#${el.id}` : '';
+  const classNames = el.className && typeof el.className === 'string' 
+    ? '.' + el.className.trim().split(/\s+/).filter(Boolean).join('.') 
+    : '';
+  const selector = `${tag}${id}${classNames}`;
+
+  const declarations = [];
+
+  if (styles.display) declarations.push(`  display: ${styles.display};`);
+  if (rect.width) declarations.push(`  width: ${Math.round(rect.width)}px;`);
+  if (rect.height) declarations.push(`  height: ${Math.round(rect.height)}px;`);
+  if (styles.boxSizing) declarations.push(`  box-sizing: ${styles.boxSizing};`);
+
+  if (styles.position && styles.position !== 'static') {
+    declarations.push(`  position: ${styles.position};`);
+    if (styles.top !== 'auto') declarations.push(`  top: ${styles.top};`);
+    if (styles.right !== 'auto') declarations.push(`  right: ${styles.right};`);
+    if (styles.bottom !== 'auto') declarations.push(`  bottom: ${styles.bottom};`);
+    if (styles.left !== 'auto') declarations.push(`  left: ${styles.left};`);
+    if (styles.zIndex && styles.zIndex !== 'auto') declarations.push(`  z-index: ${styles.zIndex};`);
+  }
+
+  if (styles.display === 'flex' || styles.display === 'inline-flex') {
+    if (styles.flexDirection && styles.flexDirection !== 'row') declarations.push(`  flex-direction: ${styles.flexDirection};`);
+    if (styles.justifyContent && styles.justifyContent !== 'normal') declarations.push(`  justify-content: ${styles.justifyContent};`);
+    if (styles.alignItems && styles.alignItems !== 'normal') declarations.push(`  align-items: ${styles.alignItems};`);
+    const gap = styles.gap || styles.rowGap;
+    if (gap && gap !== 'normal' && gap !== '0px') declarations.push(`  gap: ${gap};`);
+  }
+
+  const mt = styles.marginTop, mr = styles.marginRight, mb = styles.marginBottom, ml = styles.marginLeft;
+  if (mt !== '0px' || mr !== '0px' || mb !== '0px' || ml !== '0px') {
+    if (mt === mr && mt === mb && mt === ml) {
+      declarations.push(`  margin: ${mt};`);
+    } else {
+      declarations.push(`  margin: ${mt} ${mr} ${mb} ${ml};`);
+    }
+  }
+
+  const pt = styles.paddingTop, pr = styles.paddingRight, pb = styles.paddingBottom, pl = styles.paddingLeft;
+  if (pt !== '0px' || pr !== '0px' || pb !== '0px' || pl !== '0px') {
+    if (pt === pr && pt === pb && pt === pl) {
+      declarations.push(`  padding: ${pt};`);
+    } else {
+      declarations.push(`  padding: ${pt} ${pr} ${pb} ${pl};`);
+    }
+  }
+
+  if (styles.fontFamily) declarations.push(`  font-family: ${styles.fontFamily};`);
+  if (styles.fontSize) declarations.push(`  font-size: ${styles.fontSize};`);
+  if (styles.fontWeight && styles.fontWeight !== '400') declarations.push(`  font-weight: ${styles.fontWeight};`);
+  if (styles.lineHeight && styles.lineHeight !== 'normal') declarations.push(`  line-height: ${styles.lineHeight};`);
+  if (styles.textAlign && styles.textAlign !== 'start') declarations.push(`  text-align: ${styles.textAlign};`);
+  if (styles.letterSpacing && styles.letterSpacing !== 'normal' && styles.letterSpacing !== '0px') declarations.push(`  letter-spacing: ${styles.letterSpacing};`);
+
+  if (styles.color) declarations.push(`  color: ${rgbToHex(styles.color)};`);
+  if (styles.backgroundColor && styles.backgroundColor !== 'rgba(0, 0, 0, 0)' && styles.backgroundColor !== 'transparent') {
+    declarations.push(`  background-color: ${rgbToHex(styles.backgroundColor)};`);
+  }
+
+  if (parseFloat(styles.borderTopWidth) > 0 || parseFloat(styles.borderRightWidth) > 0 || parseFloat(styles.borderBottomWidth) > 0 || parseFloat(styles.borderLeftWidth) > 0) {
+    declarations.push(`  border: ${styles.borderTopWidth} ${styles.borderTopStyle} ${rgbToHex(styles.borderTopColor)};`);
+  }
+  if (styles.borderRadius && styles.borderRadius !== '0px') declarations.push(`  border-radius: ${styles.borderRadius};`);
+  if (styles.boxShadow && styles.boxShadow !== 'none') declarations.push(`  box-shadow: ${styles.boxShadow};`);
+  if (styles.opacity && styles.opacity !== '1') declarations.push(`  opacity: ${styles.opacity};`);
+
+  return `/* ${selector} */\n` + declarations.join('\n');
+}
+
+function copyAllCSS() {
+  if (!clickedTarget) return;
+  const css = generateCSSExport(clickedTarget);
+  navigator.clipboard.writeText(css).then(() => {
+    showToast("Copied all CSS to clipboard!");
+  }).catch(err => {
+    console.error('Failed to copy: ', err);
+  });
 }
 
 function inspectElement(el, e) {

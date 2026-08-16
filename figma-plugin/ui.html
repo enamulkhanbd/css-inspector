@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>CSS Inspector & Gap Analyzer</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #ffffff;
+      --bg-muted: #f9fafb;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Tabs */
+    .tabs-nav {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-muted);
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--bg);
+    }
+
+    .tab-content {
+      flex: 1;
+      overflow-y: auto;
+      display: none;
+      padding-bottom: 70px;
+    }
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Sections */
+    .section {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .row:last-child {
+      margin-bottom: 0;
+    }
+    .label {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .val {
+      font-weight: 500;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Color Swatch */
+    .color-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .color-wrap:hover {
+      background: #f3f4f6;
+    }
+    .color-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    /* Box Model */
+    .box-model {
+      margin-top: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      text-align: center;
+    }
+    .bm-margin {
+      background: rgba(249, 204, 157, 0.2);
+      border: 1px dashed rgba(249, 204, 157, 0.6);
+      padding: 16px;
+      position: relative;
+    }
+    .bm-padding {
+      background: rgba(195, 218, 175, 0.3);
+      border: 1px dashed rgba(195, 218, 175, 0.7);
+      padding: 14px;
+      position: relative;
+    }
+    .bm-content {
+      background: rgba(140, 182, 192, 0.3);
+      border: 1px solid rgba(140, 182, 192, 0.7);
+      padding: 8px;
+    }
+    .bm-tag {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 8px;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    /* Footer sticky */
+    .footer-actions {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+    .btn {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--bg-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    /* Diff Tab */
+    .diff-container {
+      padding: 16px;
+    }
+    .textarea-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+    textarea {
+      width: 100%;
+      height: 80px;
+      padding: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 10px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    /* Diff Results */
+    .diff-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 14px;
+      overflow: hidden;
+    }
+    .diff-header {
+      background: var(--bg-muted);
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .badge-danger { background: #fee2e2; color: #b91c1c; }
+    .badge-success { background: #d1fae5; color: #047857; }
+
+    .diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .diff-table th {
+      background: #fdfdfd;
+      padding: 6px 10px;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .diff-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-family: ui-monospace, monospace;
+    }
+    .diff-table tr:last-child td {
+      border-bottom: none;
+    }
+    .diff-table tr.mismatch td {
+      background: #fff5f5;
+    }
+    .diff-table tr.figma-only td {
+      background: #fffbeb;
+    }
+    .status-icon {
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs-nav">
+    <button class="tab-btn active" id="tab-inspect-btn">
+      🎨 Inspector
+    </button>
+    <button class="tab-btn" id="tab-diff-btn">
+      ⚖️ Gap Analyzer (Diff)
+    </button>
+  </div>
+
+  <!-- TAB 1: INSPECTOR -->
+  <div class="tab-content active" id="tab-inspect">
+    <div id="inspect-empty" class="empty-state">
+      <span class="empty-icon">👆</span>
+      <p style="font-weight: 600; margin-bottom: 4px;">No Element Selected</p>
+      <p style="font-size: 11px;">Select any frame, text, or component in Figma to inspect its CSS.</p>
+    </div>
+
+    <div id="inspect-details" style="display: none;">
+      <!-- Layout Section -->
+      <div class="section" id="sec-layout">
+        <div class="section-title">Layout & Dimensions</div>
+        <div class="row"><span class="label">Layer</span><span class="val" id="val-layer">-</span></div>
+        <div class="row"><span class="label">Display</span><span class="val" id="val-display">-</span></div>
+        <div class="row"><span class="label">Size</span><span class="val" id="val-size">-</span></div>
+        <div class="row" id="row-gap" style="display:none;"><span class="label">Gap</span><span class="val" id="val-gap">-</span></div>
+      </div>
+
+      <!-- Typography Section -->
+      <div class="section" id="sec-type" style="display: none;">
+        <div class="section-title">Typography</div>
+        <div class="row"><span class="label">Font</span><span class="val" id="val-font">-</span></div>
+        <div class="row"><span class="label">Size</span><span class="val" id="val-font-size">-</span></div>
+        <div class="row"><span class="label">Weight</span><span class="val" id="val-weight">-</span></div>
+        <div class="row"><span class="label">Line Height</span><span class="val" id="val-line-height">-</span></div>
+        <div class="row"><span class="label">Letter Spacing</span><span class="val" id="val-letter-spacing">-</span></div>
+      </div>
+
+      <!-- Colors Section -->
+      <div class="section" id="sec-colors" style="display: none;">
+        <div class="section-title">Colors</div>
+        <div id="colors-list"></div>
+      </div>
+
+      <!-- Box Model -->
+      <div class="section" id="sec-boxmodel">
+        <div class="section-title">Box Model</div>
+        <div class="box-model">
+          <div class="bm-margin">
+            <span class="bm-tag">margin (auto)</span>
+            <div class="bm-padding">
+              <span class="bm-tag">padding</span>
+              <span id="bm-p-top" style="position:absolute; top:2px; left:50%; transform:translateX(-50%); font-size:9px;">0</span>
+              <span id="bm-p-bot" style="position:absolute; bottom:2px; left:50%; transform:translateX(-50%); font-size:9px;">0</span>
+              <span id="bm-p-left" style="position:absolute; top:50%; left:2px; transform:translateY(-50%); font-size:9px;">0</span>
+              <span id="bm-p-right" style="position:absolute; top:50%; right:2px; transform:translateY(-50%); font-size:9px;">0</span>
+              <div class="bm-content" id="bm-content-dim">
+                0 × 0
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: GAP ANALYZER (DIFF) -->
+  <div class="tab-content" id="tab-diff">
+    <div class="diff-container">
+      <span class="textarea-label">🎨 Figma Design CSS</span>
+      <textarea id="diff-figma-input" placeholder="Select an element in Figma or paste Figma CSS..."></textarea>
+
+      <span class="textarea-label">💻 Live Web CSS</span>
+      <textarea id="diff-web-input" placeholder="Paste CSS copied from Chrome CSS Inspector..."></textarea>
+
+      <button class="btn" id="btn-run-diff" style="width: 100%; margin-bottom: 12px;">
+        ⚡ Run Design Gap Audit
+      </button>
+
+      <div id="diff-results" style="display: none;"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Footer -->
+  <div class="footer-actions">
+    <button class="btn" id="btn-copy-css">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      Copy All CSS
+    </button>
+  </div>
+
+  <!-- Embedded Shared CSS Diff Engine -->
+  <script>
+    const CSSDiff = (function () {
+      function rgbToHex(rgbStr) {
+        if (!rgbStr) return '';
+        const match = rgbStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/i);
+        if (!match) return rgbStr;
+        const r = parseInt(match[1], 10), g = parseInt(match[2], 10), b = parseInt(match[3], 10);
+        const a = match[4] !== undefined ? parseFloat(match[4]) : 1;
+        const hex = ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+        return a < 1 ? `#${hex}${Math.round(a * 255).toString(16).padStart(2, '0').toUpperCase()}` : `#${hex}`;
+      }
+
+      function normalizeColor(val) {
+        if (!val) return '';
+        val = val.trim();
+        if (val.startsWith('rgb')) return rgbToHex(val);
+        if (val.startsWith('#')) {
+          if (val.length === 4) return ('#' + val[1] + val[1] + val[2] + val[2] + val[3] + val[3]).toUpperCase();
+          return val.toUpperCase();
+        }
+        return val;
+      }
+
+      function normalizeFontWeight(val) {
+        if (!val) return '';
+        val = val.trim().toLowerCase();
+        const map = { 'thin': '100', 'light': '300', 'normal': '400', 'regular': '400', 'medium': '500', 'semibold': '600', 'semi bold': '600', 'bold': '700', 'extrabold': '800', 'black': '900' };
+        return map[val] || val;
+      }
+
+      function normalizeFontFamily(val) {
+        if (!val) return '';
+        return val.split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
+      }
+
+      function normalizeValue(prop, val) {
+        if (!val) return '';
+        val = val.trim();
+        if (prop.includes('color') || prop === 'fill' || prop === 'stroke' || prop === 'background-color') return normalizeColor(val);
+        if (prop === 'font-weight') return normalizeFontWeight(val);
+        if (prop === 'font-family') return normalizeFontFamily(val);
+        if (['line-height', 'font-size', 'letter-spacing', 'width', 'height'].includes(prop)) {
+          if (val.endsWith('px')) return parseFloat(val).toFixed(1).replace(/\.0$/, '') + 'px';
+        }
+        return val.replace(/\s+/g, ' ');
+      }
+
+      function parseCSS(cssText) {
+        const result = { selector: 'element', declarations: {}, raw: {} };
+        if (!cssText) return result;
+        const lines = cssText.split('\n');
+        for (let line of lines) {
+          line = line.trim();
+          if (!line) continue;
+          const commentMatch = line.match(/\/\*\s*(.*?)\s*\*\//);
+          if (commentMatch) { result.selector = commentMatch[1]; continue; }
+          const declMatch = line.match(/^([a-z0-9-]+)\s*:\s*([^;]+);?/i);
+          if (declMatch) {
+            const prop = declMatch[1].toLowerCase().trim();
+            const rawVal = declMatch[2].trim();
+            result.raw[prop] = rawVal;
+            result.declarations[prop] = normalizeValue(prop, rawVal);
+          }
+        }
+        return result;
+      }
+
+      function diffCSS(figmaCSS, webCSS) {
+        const figma = parseCSS(figmaCSS);
+        const web = parseCSS(webCSS);
+        const allProps = Array.from(new Set([...Object.keys(figma.declarations), ...Object.keys(web.declarations)])).sort();
+        const comparisons = [];
+        let matchesCount = 0, mismatchesCount = 0, figmaOnlyCount = 0, webOnlyCount = 0;
+
+        for (const prop of allProps) {
+          const figmaNorm = figma.declarations[prop];
+          const webNorm = web.declarations[prop];
+          const figmaRaw = figma.raw[prop] || '';
+          const webRaw = web.raw[prop] || '';
+          let status = 'match', note = '';
+
+          if (figmaNorm !== undefined && webNorm !== undefined) {
+            if (figmaNorm === webNorm) {
+              status = 'match'; matchesCount++;
+            } else {
+              status = 'mismatch'; mismatchesCount++;
+              const fNum = parseFloat(figmaNorm), wNum = parseFloat(webNorm);
+              if (!isNaN(fNum) && !isNaN(wNum)) {
+                const diff = (wNum - fNum).toFixed(1).replace(/\.0$/, '');
+                note = diff > 0 ? `+${diff}px on Web` : `${diff}px on Web`;
+              }
+            }
+          } else if (figmaNorm !== undefined) {
+            status = 'figma-only'; figmaOnlyCount++; note = 'Missing on Web';
+          } else {
+            status = 'web-only'; webOnlyCount++; note = 'Missing in Figma';
+          }
+
+          comparisons.push({ property: prop, status, figmaValue: figmaRaw || '-', webValue: webRaw || '-', note });
+        }
+
+        return {
+          selector: web.selector !== 'element' ? web.selector : figma.selector,
+          total: allProps.length,
+          matches: matchesCount,
+          mismatches: mismatchesCount,
+          figmaOnly: figmaOnlyCount,
+          webOnly: webOnlyCount,
+          comparisons
+        };
+      }
+
+      function generateMarkdownReport(diff) {
+        let md = `### 🔍 Design Gap Audit: \`${diff.selector}\`\n\n`;
+        md += `**Summary:** ${diff.matches} Matches, ${diff.mismatches} Mismatches, ${diff.figmaOnly} Missing on Web\n\n`;
+        md += `| Property | 🎨 Figma Design | 💻 Live Web | Status | Note |\n| :--- | :--- | :--- | :---: | :--- |\n`;
+        for (const item of diff.comparisons) {
+          const icon = item.status === 'mismatch' ? '❌ Mismatch' : (item.status === 'figma-only' ? '⚠️ Missing on Web' : (item.status === 'web-only' ? 'ℹ️ Web Only' : '✅ Match'));
+          md += `| \`${item.property}\` | \`${item.figmaValue}\` | \`${item.webValue}\` | ${icon} | ${item.note || '-'} |\n`;
+        }
+        return md;
+      }
+
+      return { parseCSS, diffCSS, generateMarkdownReport };
+    })();
+  </script>
+
+  <!-- UI Script -->
+  <script>
+    let currentCss = '';
+    let currentNodeData = null;
+    let latestDiffResult = null;
+
+    // Tabs
+    const tabInspectBtn = document.getElementById('tab-inspect-btn');
+    const tabDiffBtn = document.getElementById('tab-diff-btn');
+    const tabInspect = document.getElementById('tab-inspect');
+    const tabDiff = document.getElementById('tab-diff');
+    const footerBtn = document.getElementById('btn-copy-css');
+
+    tabInspectBtn.addEventListener('click', () => {
+      tabInspectBtn.classList.add('active');
+      tabDiffBtn.classList.remove('active');
+      tabInspect.classList.add('active');
+      tabDiff.classList.remove('active');
+      footerBtn.style.display = 'flex';
+    });
+
+    tabDiffBtn.addEventListener('click', () => {
+      tabDiffBtn.classList.add('active');
+      tabInspectBtn.classList.remove('active');
+      tabDiff.classList.add('active');
+      tabInspect.classList.remove('active');
+      footerBtn.style.display = 'none';
+
+      // Prefill Figma CSS if present
+      if (currentCss && !document.getElementById('diff-figma-input').value) {
+        document.getElementById('diff-figma-input').value = currentCss;
+      }
+    });
+
+    // Copy CSS Button
+    footerBtn.addEventListener('click', () => {
+      if (!currentCss) {
+        parent.postMessage({ pluginMessage: { type: 'NOTIFY', message: 'No element selected to copy!' } }, '*');
+        return;
+      }
+      copyToClipboard(currentCss, 'Copied Figma CSS to clipboard!');
+    });
+
+    function copyToClipboard(text, notifyMsg) {
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      parent.postMessage({ pluginMessage: { type: 'NOTIFY', message: notifyMsg || 'Copied!' } }, '*');
+    }
+
+    // Export HTML Report (Light Mode)
+    function exportHTMLReport(diff) {
+      if (!diff) return;
+      const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Design Gap Audit: ${diff.selector}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #1e293b; padding: 40px 20px; line-height: 1.5; }
+    .container { max-width: 820px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; padding: 32px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03); }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 24px; }
+    h1 { font-size: 22px; font-weight: 700; color: #0f172a; }
+    .badge { padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 12px; }
+    .badge-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .badge-success { background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+    .stat-box { background: #f8fafc; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; }
+    .stat-val { font-size: 24px; font-weight: 700; margin-bottom: 2px; }
+    .stat-label { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #f1f5f9; padding: 12px 14px; text-align: left; font-size: 11px; text-transform: uppercase; color: #475569; border-bottom: 1px solid #e2e8f0; font-weight: 600; }
+    td { padding: 12px 14px; border-bottom: 1px solid #e2e8f0; font-family: ui-monospace, monospace; color: #1e293b; }
+    tr.mismatch { background: #fef2f2; }
+    tr.figma-only { background: #fffbeb; }
+    .tag { background: #f1f5f9; border: 1px solid #e2e8f0; padding: 3px 8px; border-radius: 4px; color: #0284c7; font-weight: 600; }
+    .footer { margin-top: 24px; text-align: center; font-size: 12px; color: #94a3b8; }
+    @media print { body { background: #fff; padding: 0; } .container { border: none; box-shadow: none; max-width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>🎨 Design Gap Audit Report</h1>
+        <div style="color: #64748b; font-size: 12px; margin-top: 4px;">Target: <code>${diff.selector}</code> • Generated: ${new Date().toLocaleString()}</div>
+      </div>
+      <span class="badge ${diff.mismatches > 0 ? 'badge-danger' : 'badge-success'}">
+        ${diff.mismatches > 0 ? `${diff.mismatches} Discrepancies` : '100% Match'}
+      </span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" style="color: #059669;">${diff.matches}</div>
+        <div class="stat-label">Matches</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color: #dc2626;">${diff.mismatches}</div>
+        <div class="stat-label">Mismatches</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color: #d97706;">${diff.figmaOnly}</div>
+        <div class="stat-label">Missing on Web</div>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>🎨 Figma Design</th>
+          <th>💻 Live Web</th>
+          <th>Status</th>
+          <th>Variance</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${diff.comparisons.map(c => `
+          <tr class="${c.status}">
+            <td><span class="tag">${c.property}</span></td>
+            <td>${c.figmaValue}</td>
+            <td>${c.webValue}</td>
+            <td>${c.status === 'mismatch' ? '<span style="color:#dc2626; font-weight:600;">❌ Mismatch</span>' : (c.status === 'figma-only' ? '<span style="color:#d97706; font-weight:600;">⚠️ Missing</span>' : (c.status === 'web-only' ? '<span style="color:#64748b;">ℹ️ Web Only</span>' : '<span style="color:#059669; font-weight:600;">✅ Match</span>'))}</td>
+            <td style="color: #64748b;">${c.note || '-'}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    <div class="footer">Generated by CSS Inspector & Gap Analyzer</div>
+  </div>
+</body>
+</html>`;
+
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gap-audit-${diff.selector.replace(/[^a-z0-9]/gi, '_')}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      parent.postMessage({ pluginMessage: { type: 'NOTIFY', message: 'Downloaded HTML Report!' } }, '*');
+    }
+
+    // Export PNG Image (Light Mode)
+    function exportPNGReport(diff) {
+      if (!diff) return;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const width = 760;
+      const rowHeight = 36;
+      const headerHeight = 130;
+      const footerHeight = 36;
+      const totalRows = diff.comparisons.length;
+      const height = headerHeight + (totalRows * rowHeight) + footerHeight;
+
+      // High-res retina 2x
+      const scale = 2;
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      ctx.scale(scale, scale);
+
+      // Background
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+
+      // Card container
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(16, 16, width - 32, height - 32, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Title & Target
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 18px Inter, -apple-system, sans-serif';
+      ctx.fillText('🎨 Design Gap Audit Report', 36, 48);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.fillText(`Target: ${diff.selector}   •   Generated: ${new Date().toLocaleDateString()}`, 36, 70);
+
+      // Discrepancy Pill
+      const pillText = diff.mismatches > 0 ? `${diff.mismatches} Discrepancies` : '100% Match';
+      ctx.fillStyle = diff.mismatches > 0 ? '#fee2e2' : '#d1fae5';
+      ctx.beginPath();
+      ctx.roundRect(width - 180, 36, 140, 28, 14);
+      ctx.fill();
+      ctx.strokeStyle = diff.mismatches > 0 ? '#fca5a5' : '#6ee7b7';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = diff.mismatches > 0 ? '#b91c1c' : '#047857';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(pillText, width - 110, 54);
+      ctx.textAlign = 'left';
+
+      // Table Header Divider
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(36, 92);
+      ctx.lineTo(width - 36, 92);
+      ctx.stroke();
+
+      // Table Headers
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText('PROPERTY', 36, 114);
+      ctx.fillText('FIGMA DESIGN', 210, 114);
+      ctx.fillText('LIVE WEB', 390, 114);
+      ctx.fillText('STATUS', 560, 114);
+
+      let currentY = 130;
+      diff.comparisons.forEach((item) => {
+        if (item.status === 'mismatch') {
+          ctx.fillStyle = '#fef2f2';
+          ctx.fillRect(32, currentY - 14, width - 64, rowHeight);
+        } else if (item.status === 'figma-only') {
+          ctx.fillStyle = '#fffbeb';
+          ctx.fillRect(32, currentY - 14, width - 64, rowHeight);
+        }
+
+        // Property Tag
+        ctx.fillStyle = '#0284c7';
+        ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.fillText(item.property, 36, currentY + 4);
+
+        // Figma Value
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '11px ui-monospace, monospace';
+        ctx.fillText(item.figmaValue, 210, currentY + 4);
+
+        // Web Value
+        ctx.fillText(item.webValue, 390, currentY + 4);
+
+        // Status
+        const statusText = item.status === 'mismatch' ? '❌ Mismatch' : (item.status === 'figma-only' ? '⚠️ Missing' : (item.status === 'web-only' ? 'ℹ️ Web' : '✅ Match'));
+        ctx.fillStyle = item.status === 'mismatch' ? '#dc2626' : (item.status === 'figma-only' ? '#d97706' : '#059669');
+        ctx.font = '11px Inter, sans-serif';
+        ctx.fillText(statusText, 560, currentY + 4);
+
+        currentY += rowHeight;
+      });
+
+      // Watermark
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Generated by CSS Inspector & Gap Analyzer for Figma', width / 2, height - 14);
+      ctx.textAlign = 'left';
+
+      // Canvas to Blob & Download
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `gap-audit-${diff.selector.replace(/[^a-z0-9]/gi, '_')}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+        parent.postMessage({ pluginMessage: { type: 'NOTIFY', message: 'Saved PNG Audit Image!' } }, '*');
+      }, 'image/png');
+    }
+
+    // Handle incoming messages from Figma sandbox
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+
+      if (msg.type === 'SELECTION_EMPTY') {
+        document.getElementById('inspect-empty').style.display = 'block';
+        document.getElementById('inspect-details').style.display = 'none';
+        currentCss = '';
+        currentNodeData = null;
+      } else if (msg.type === 'SELECTION_UPDATED') {
+        document.getElementById('inspect-empty').style.display = 'none';
+        document.getElementById('inspect-details').style.display = 'block';
+
+        const data = msg.data;
+        currentNodeData = data;
+        currentCss = data.cssText;
+
+        // Auto update diff Figma input if active
+        if (tabDiff.classList.contains('active')) {
+          document.getElementById('diff-figma-input').value = currentCss;
+        }
+
+        // Populate Layout
+        document.getElementById('val-layer').textContent = `${data.type} (${data.name})`;
+        document.getElementById('val-display').textContent = data.display;
+        document.getElementById('val-size').textContent = `${data.width}px × ${data.height}px`;
+
+        if (data.layout && data.layout.gap > 0) {
+          document.getElementById('row-gap').style.display = 'flex';
+          document.getElementById('val-gap').textContent = `${data.layout.gap}px`;
+        } else {
+          document.getElementById('row-gap').style.display = 'none';
+        }
+
+        // Populate Typography
+        const secType = document.getElementById('sec-type');
+        if (data.typography) {
+          secType.style.display = 'block';
+          document.getElementById('val-font').textContent = data.typography.family;
+          document.getElementById('val-font-size').textContent = `${data.typography.size}px`;
+          document.getElementById('val-weight').textContent = `${data.typography.weight} (${data.typography.style})`;
+          document.getElementById('val-line-height').textContent = data.typography.lineHeight;
+          document.getElementById('val-letter-spacing').textContent = data.typography.letterSpacing;
+        } else {
+          secType.style.display = 'none';
+        }
+
+        // Populate Colors
+        const secColors = document.getElementById('sec-colors');
+        const colorsList = document.getElementById('colors-list');
+        colorsList.innerHTML = '';
+        if (data.colors && data.colors.length > 0) {
+          secColors.style.display = 'block';
+          data.colors.forEach(c => {
+            const row = document.createElement('div');
+            row.className = 'row';
+            row.innerHTML = `
+              <span class="label">${c.label}</span>
+              <div class="color-wrap" title="Click to copy ${c.hex}">
+                <span class="val">${c.hex}</span>
+                <div class="color-box" style="background-color: ${c.hex}"></div>
+              </div>
+            `;
+            row.querySelector('.color-wrap').addEventListener('click', () => {
+              copyToClipboard(c.hex, `Copied ${c.hex}`);
+            });
+            colorsList.appendChild(row);
+          });
+        } else {
+          secColors.style.display = 'none';
+        }
+
+        // Populate Box Model
+        const pad = (data.layout && data.layout.padding) || { top: 0, right: 0, bottom: 0, left: 0 };
+        document.getElementById('bm-p-top').textContent = pad.top;
+        document.getElementById('bm-p-right').textContent = pad.right;
+        document.getElementById('bm-p-bot').textContent = pad.bottom;
+        document.getElementById('bm-p-left').textContent = pad.left;
+        document.getElementById('bm-content-dim').textContent = `${data.width} × ${data.height}`;
+      }
+    };
+
+    // Run Diff Action
+    document.getElementById('btn-run-diff').addEventListener('click', () => {
+      const figmaCss = document.getElementById('diff-figma-input').value;
+      const webCss = document.getElementById('diff-web-input').value;
+
+      if (!figmaCss.trim() || !webCss.trim()) {
+        parent.postMessage({ pluginMessage: { type: 'NOTIFY', message: 'Please provide both Figma and Web CSS!' } }, '*');
+        return;
+      }
+
+      const diff = CSSDiff.diffCSS(figmaCss, webCss);
+      latestDiffResult = diff;
+      renderDiffResults(diff);
+    });
+
+    function renderDiffResults(diff) {
+      const container = document.getElementById('diff-results');
+      container.style.display = 'block';
+
+      const hasErrors = diff.mismatches > 0 || diff.figmaOnly > 0;
+      const badgeClass = hasErrors ? 'badge-danger' : 'badge-success';
+      const badgeText = hasErrors ? `${diff.mismatches + diff.figmaOnly} Discrepancies` : '100% Match';
+
+      let rowsHtml = '';
+      diff.comparisons.forEach(item => {
+        const trClass = item.status === 'mismatch' ? 'mismatch' : (item.status === 'figma-only' ? 'figma-only' : '');
+        const icon = item.status === 'mismatch' ? '❌' : (item.status === 'figma-only' ? '⚠️' : (item.status === 'web-only' ? 'ℹ️' : '✅'));
+        rowsHtml += `
+          <tr class="${trClass}">
+            <td><strong>${item.property}</strong></td>
+            <td>${item.figmaValue}</td>
+            <td>${item.webValue}</td>
+            <td><span class="status-icon" title="${item.note || item.status}">${icon}</span></td>
+          </tr>
+        `;
+      });
+
+      container.innerHTML = `
+        <div class="diff-card">
+          <div class="diff-header">
+            <span>Result for <code>${diff.selector}</code></span>
+            <span class="badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <table class="diff-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Figma</th>
+                <th>Web</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="actions-grid">
+          <button class="btn btn-secondary" id="btn-export-html">
+            📥 Save as HTML
+          </button>
+          <button class="btn btn-secondary" id="btn-export-png">
+            🖼️ Save as PNG
+          </button>
+        </div>
+
+        <button class="btn btn-secondary" id="btn-copy-report" style="width: 100%; margin-top: 8px;">
+          📋 Copy Markdown Report
+        </button>
+      `;
+
+      document.getElementById('btn-export-html').addEventListener('click', () => {
+        exportHTMLReport(latestDiffResult);
+      });
+
+      document.getElementById('btn-export-png').addEventListener('click', () => {
+        exportPNGReport(latestDiffResult);
+      });
+
+      document.getElementById('btn-copy-report').addEventListener('click', () => {
+        const md = CSSDiff.generateMarkdownReport(latestDiffResult);
+        copyToClipboard(md, 'Copied Markdown Bug Report!');
+      });
+    }
+  </script>
+</body>
+</html>

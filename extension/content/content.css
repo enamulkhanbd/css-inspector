@@ -169,6 +169,7 @@ body.css-peeper-mode-active * {
   margin: 0 !important;
 }
 
+#css-peeper-panel .css-peeper-action-btn,
 #css-peeper-panel .css-peeper-close {
   background: transparent !important;
   border: none !important;
@@ -180,13 +181,15 @@ body.css-peeper-mode-active * {
   align-items: center !important;
   justify-content: center !important;
   transition: all 0.2s !important;
-  margin: 0 -8px 0 0 !important;
+  margin: 0 !important;
 }
 
+#css-peeper-panel .css-peeper-action-btn *,
 #css-peeper-panel .css-peeper-close * {
   cursor: pointer !important;
 }
 
+#css-peeper-panel .css-peeper-action-btn:hover,
 #css-peeper-panel .css-peeper-close:hover {
   background: rgba(0, 0, 0, 0.05) !important;
   color: var(--css-peeper-text) !important;
